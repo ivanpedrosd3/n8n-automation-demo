@@ -1,0 +1,68 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: automation_demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: ${DB_PASSWORD:?run npm run setup}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run npm run setup}
+    volumes: [lead-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  init:
+    build: .
+    environment: &db-env
+      DB_HOST: db
+      DB_NAME: automation_demo
+      DB_USER: demo
+      DB_PASSWORD: ${DB_PASSWORD}
+    command: ["sh","-c","node scripts/migrate.js && node scripts/seed.js"]
+    depends_on:
+      db: {condition: service_healthy}
+  mock:
+    build: .
+    environment:
+      <<: *db-env
+      SERVICE: mock
+      API_KEY: ${API_KEY}
+      HOST: 0.0.0.0
+    depends_on:
+      init: {condition: service_completed_successfully}
+  api:
+    build: .
+    environment:
+      <<: *db-env
+      API_KEY: ${API_KEY}
+      HOST: 0.0.0.0
+    ports: ["127.0.0.1:${HOST_PORT:-3005}:3000"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+      mock: {condition: service_started}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.6.8
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      GENERIC_TIMEZONE: UTC
+      TZ: UTC
+    ports: ["127.0.0.1:${N8N_PORT:-5678}:5678"]
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  lead-data:
+  n8n-data:

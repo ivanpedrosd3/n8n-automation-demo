@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS leads (
+ id VARCHAR(64) PRIMARY KEY, name VARCHAR(100) NOT NULL, category VARCHAR(20) NOT NULL,
+ route VARCHAR(30) NOT NULL, tier VARCHAR(20) NOT NULL, updated_at DATETIME(3) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+ id VARCHAR(64) PRIMARY KEY, hash CHAR(64) NOT NULL, lead_id VARCHAR(64) NULL,
+ created_at DATETIME(3) NOT NULL, FOREIGN KEY (lead_id) REFERENCES leads(id)
+);
+CREATE TABLE IF NOT EXISTS jobs (
+ id CHAR(36) PRIMARY KEY, event_id VARCHAR(64) NOT NULL, lead_id VARCHAR(64) NOT NULL,
+ kind VARCHAR(20) NOT NULL, scenario VARCHAR(20) NOT NULL, state VARCHAR(16) NOT NULL DEFAULT 'pending',
+ attempts INT UNSIGNED NOT NULL DEFAULT 0, due_at DATETIME(3) NOT NULL, lease_until DATETIME(3),
+ lease_token CHAR(36), message_id VARCHAR(80), UNIQUE(event_id,kind),
+ INDEX(state,due_at), FOREIGN KEY(event_id) REFERENCES events(id), FOREIGN KEY(lead_id) REFERENCES leads(id)
+);
+CREATE TABLE IF NOT EXISTS attempts (
+ job_id CHAR(36) NOT NULL, attempt INT UNSIGNED NOT NULL, result VARCHAR(24) NOT NULL,
+ created_at DATETIME(3) NOT NULL, PRIMARY KEY(job_id,attempt), FOREIGN KEY(job_id) REFERENCES jobs(id)
+);
+CREATE TABLE IF NOT EXISTS receipts (
+ job_id CHAR(36) PRIMARY KEY, message_id VARCHAR(80) NOT NULL, created_at DATETIME(3) NOT NULL
+);

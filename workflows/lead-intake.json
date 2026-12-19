@@ -1,0 +1,75 @@
+{
+  "id": "LeadIntakeDemo01",
+  "name": "Lead intake · MOCK",
+  "nodes": [
+    {
+      "id": "4a453149-c835-440f-8a97-78b4f2b128be",
+      "webhookId": "0c6fb3fc-7d88-4d2f-bd71-18d5c9c615f1",
+      "name": "Lead webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDemoAuth0001",
+          "name": "Lead Demo API key"
+        }
+      }
+    },
+    {
+      "name": "Validate and register",
+      "id": "cb89c71b-36a4-4af8-82cf-0978ce580020",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDemoAuth0001",
+          "name": "Lead Demo API key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:3000/api/events",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lead webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

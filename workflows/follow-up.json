@@ -1,0 +1,68 @@
+{
+  "id": "LeadDispatch0001",
+  "name": "Due follow-ups · MOCK",
+  "nodes": [
+    {
+      "id": "9ffaa030-490e-4f48-a6ae-703184f86dfa",
+      "name": "Every 10 seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Dispatch pending jobs",
+      "id": "2cd29608-3053-4bfb-ac84-efb44e1406e5",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDemoAuth0001",
+          "name": "Lead Demo API key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:3000/api/dispatch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 seconds": {
+      "main": [
+        [
+          {
+            "node": "Dispatch pending jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
