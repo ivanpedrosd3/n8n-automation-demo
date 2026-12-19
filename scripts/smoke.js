@@ -13,6 +13,9 @@ const webhook=n8n+'/webhook/lead-intake';
 await waitFor(async()=>{const r=await post(webhook,body);return r.ok;});
 const replay=await post(webhook,body);assert.ok(replay.ok);
 const denied=await post(webhook,body,{'content-type':'application/json'});assert.ok(!denied.ok);
+const conflict=await post(base+'/api/events',{...body,name:'Conflicting fixture'});assert.equal(conflict.status,409);
+const permanentId=randomUUID();
+assert.ok((await post(webhook,{...body,eventId:permanentId,leadId:permanentId,name:'Permanent failure fixture',scenario:'permanent'})).ok);
 const data=await waitFor(async()=>{
  const r=await fetch(base+'/api/dashboard'),data=await r.json();
  const ack=data.jobs.find(j=>j.lead_id===id&&j.kind==='ack'),follow=data.jobs.find(j=>j.lead_id===id&&j.kind==='followup');
@@ -20,4 +23,6 @@ const data=await waitFor(async()=>{
 },120000);
 assert.equal(data.leads.find(l=>l.id===id).route,'sales-team');
 assert.equal(data.jobs.filter(j=>j.lead_id===id).length,2);
+const rejected=data.jobs.find(j=>j.lead_id===permanentId&&j.kind==='ack');
+assert.equal(rejected?.state,'dead');assert.equal(rejected?.attempts,1);
 console.log('Real n8n webhook, deduplication, auth, scheduled follow-up and transient retry passed');
