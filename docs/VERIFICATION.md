@@ -10,3 +10,5 @@ Candidate; not a release.
 
 ## Follow-up
 Online clean npm ci subsequently succeeded (170 packages installed, npm audit zero vulnerabilities), lint/build and all seven Node tests passed again. Compose config validated with generated local environment. Public candidate commit 7dbfbef, CI 50486700128: MySQL integration passed; n8n import failed with "No active encryption key found". Commit 2526152 corrects bootstrap to initialize n8n via a real server start/readiness before importing credentials. Corrected CI 50486939469 is in progress; release remains blocked.
+
+Corrected run 50486939469 succeeded in 3m25s (clean install, audits, MySQL test, n8n webhook and scheduled follow-up/retries, screenshot). Screenshot visually reviewed; table wrapping improvement planned.
