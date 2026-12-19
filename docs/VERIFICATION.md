@@ -1,14 +1,15 @@
 # Validation record — 2026-12-19
-Candidate; not a release.
 
-- Workspace baseline and public repo list reviewed.
-- Local lint, syntax/workflow JSON validation and seven Node unit/HTTP tests passed using the package versions already available in the prior local demo (copied ignored dependency directory; not a clean install).
-- Offline fresh npm ci failed due to an uncached registry tarball; local npm audit and clean install not verified.
-- Docker socket OrbStack permission denied in Codex. Compose, actual MySQL integration, n8n import/publish, scheduler and dashboard screenshot not yet executed. CI definition and reproducible validation script provided.
-- No real WhatsApp service or credential used. No real recipient. No screenshot or CI pass claimed.
-- Pending: successful clean install, dependency audit, Docker integration, screenshot review, source/historical secret scan, public repository and release.
+## Final validated source
+Commit ed70a0a, [CI run 50487352215](https://github.com/ivanpedrosd3/n8n-automation-demo/actions/runs/50487352215): **success**.
+- Clean install, lint, syntax/workflow JSON build, seven Node unit/HTTP tests, npm audit zero vulnerabilities.
+- Actual MySQL integration: concurrent atomic ingest, conflicting replay, lease fencing, terminal retry.
+- Actual n8n 3.6.8 import and published workflow execution: authenticated webhook, deduplication, routing, scheduled follow-up, transient retry and permanent failure.
+- Lead and job persistence verified after API, mock and database restart.
+- [Dashboard screenshot](screenshots/dashboard.png) from pipeline artifact, reviewed visually: synthetic leads, message queue and counts, no credentials.
+- Local Docker daemon inaccessible to Codex; runtime verification was done in GitHub Actions' isolated runner, not the Mac.
+- No real WhatsApp service, credentials or recipients. npm audit covers project dependencies, not container OS/n8n.
+- Release documentation-only commit preserves the exact executable source tested by CI; no additional code change.
 
-## Follow-up
-Online clean npm ci subsequently succeeded (170 packages installed, npm audit zero vulnerabilities), lint/build and all seven Node tests passed again. Compose config validated with generated local environment. Public candidate commit 7dbfbef, CI 50486700128: MySQL integration passed; n8n import failed with "No active encryption key found". Commit 2526152 corrects bootstrap to initialize n8n via a real server start/readiness before importing credentials. Corrected CI 50486939469 is in progress; release remains blocked.
-
-Corrected run 50486939469 succeeded in 3m25s (clean install, audits, MySQL test, n8n webhook and scheduled follow-up/retries, screenshot). Screenshot visually reviewed; table wrapping improvement planned.
+## History
+Initial offline clean install failed; online clean install succeeded, 170 packages. Initial CI 50486700128 passed MySQL but n8n import failed because no active encryption key existed. Commit 2526152 initialized a server instance first; CI 50486939469 passed. Commit e3efc59 added explicit persistence and permanent failure checks; CI 50487063530 passed. Commit ed70a0a improved table readability and restored fixture scheduling; CI 50487352215 passed.

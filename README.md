@@ -1,5 +1,5 @@
 # n8n Automation Demo — Lead Operations
-**Development candidate · MOCK only · not a production service.**
+**Validated portfolio demo · MOCK only · not a production service.**
 
 A fictional service company receives commercial and support requests, enriches and routes leads, and schedules acknowledgements and follow-ups. n8n coordinates ingestion and a scheduled dispatcher; a Node.js API handles validation and persistent MySQL transactions. WhatsApp Cloud API-shaped messages go to a local mock, never Meta or real recipients. The mock enrichment service is separate from the API.
 
@@ -34,7 +34,9 @@ This posts synthetic input to the n8n webhook, checks authentication and duplica
 ## Verification
 `npm run lint && npm run build && npm test` checks syntax, workflow JSON, normalization, routing, mock provider boundary and HTTP flows. On a clean isolated Docker project run `./scripts/validate.sh`; this installs dependencies, audits, migrates/seeds, tests concurrent SQL behavior and actual n8n execution. Stop without deleting data with `docker compose down`. For a fresh disposable demo only, `docker compose down -v` deletes its local data. Never use it on unrelated stacks.
 
-See [verification status](docs/VERIFICATION.md). Screenshots and release will be added only after real execution.
+See [verification record](docs/VERIFICATION.md). [CI run 50487352215](https://github.com/ivanpedrosd3/n8n-automation-demo/actions/runs/50487352215) passed against source commit ed70a0a, including the real n8n workflows and database restart.
+
+![Live dashboard captured in CI with synthetic records](docs/screenshots/dashboard.png)
 
 ## Limitations
 No external WhatsApp credentials or live message delivery. Exactly-once delivery is not claimed for real providers. Local-only synthetic data; read-only dashboard without authentication must not be externally exposed. n8n itself is separate software under its own license; original project source is MIT. This is a portfolio demo, not a commissioned client project.
